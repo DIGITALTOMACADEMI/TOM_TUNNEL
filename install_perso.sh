@@ -7,7 +7,7 @@ if [ "$EUID" -ne 0 ]; then
     exit 1
 fi
 
-GITHUB_RAW="https://raw.githubusercontent.com/ILYASSETOM55/TOM_TUNNEL/main"
+GITHUB_RAW="https://raw.githubusercontent.com/DIGITALTOMACADEMI/TOM_TUNNEL/main"
 
 echo "--- Vérification ROOT: OK ---"
 echo "--- Désactivation SSH/SFTP pendant l'installation ---"
