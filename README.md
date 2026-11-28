@@ -22,7 +22,7 @@ This script is provided free of charge and may be used without a license or doma
 | OpenVPN  | TCP/UDP   | 1194        | 2200        |
 | OHP      | TCP       | -           | 8000        |
 | ZIVPN    | UDP       | 5667        | 5667        |
-| UDP REQUEST | UDP    | 65535       | 65535       |
+| UDP REQUEST (UDP-Custom) | UDP | 65535 | 65535 |
 | SLDNS    | -         | ALL PORT    | ALL PORT    |
 
 
@@ -52,25 +52,23 @@ This script is provided free of charge and may be used without a license or doma
 - ✅ All working: The tunnel works fully without issues.  
 - ⚠️ Partial: Some features (e.g., SSH over WebSocket) may not work properly.  
 
-## Ubuntu:
-- 20 ✅ All working
-- 22 ✅ All working
-- 24 ⚠️ Partial (⚠️ SSH not working)
+## Systèmes supportés (VPS x86_64, KVM/LXC — OpenVZ non supporté)
+- Ubuntu 20.04 ✅
+- Ubuntu 22.04 ✅
+- Ubuntu 24.04 ✅ (SSH corrigé : `ssh.socket` désactivé, ports et `PasswordAuthentication` écrits explicitement)
+- Debian 10 / 11 / 12 ✅ (Debian 13 : non testé, accepté avec avertissement)
 
-## Debian:
-- 10 ✅ All working
-- 11 ✅ All working
-- 12 ⚠️ Partial (⚠️ SSH not working)
+Le script détecte la version au lancement et refuse les autres distributions.
 
 ## Installation
 
 🚀 Installation automatique
 
 <pre>
-<code>wget -O /root/tom_tunnel.sh https://raw.githubusercontent.com/ILYASSETOM55/TOM_TUNNEL/main/tom_tunnel.sh &amp;&amp; chmod +x /root/tom_tunnel.sh &amp;&amp; bash /root/tom_tunnel.sh</code>
+<code>wget -O /root/tom_tunnel.sh https://raw.githubusercontent.com/DIGITALTOMACADEMI/TOM_TUNNEL/main/tom_tunnel.sh &amp;&amp; chmod +x /root/tom_tunnel.sh &amp;&amp; bash /root/tom_tunnel.sh</code>
 </pre>⚡ Installation rapide
 
-wget -qO- https://raw.githubusercontent.com/ILYASSETOM55/TOM_TUNNEL/main/tom_tunnel.sh | bash
+wget -qO- https://raw.githubusercontent.com/DIGITALTOMACADEMI/TOM_TUNNEL/main/tom_tunnel.sh | bash
 
 Après l'installation, utilisez la commande suivante pour ouvrir le menu :
 
