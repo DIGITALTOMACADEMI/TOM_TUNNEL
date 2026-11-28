@@ -8,7 +8,7 @@ export RD='\033[31m'
 export MYIP=$(wget -qO- ipv4.icanhazip.com)
 
 # --- CONFIGURATION DU DÉPÔT CENTRAL (CORRIGÉ) ---
-readonly SERVER_HOST="https://raw.githubusercontent.com/ILYASSETOM55/TOM_TUNNEL/main"
+readonly SERVER_HOST="https://raw.githubusercontent.com/DIGITALTOMACADEMI/TOM_TUNNEL/main"
 readonly TIMEZONE="Asia/Kuala_Lumpur"
 
 check_os() {
