@@ -20,6 +20,7 @@ systemctl stop nginx stunnel5 badvpn@7100 badvpn@7200 badvpn@7300 xray ssh 2>/de
 echo "--- Téléchargement des protocoles d'installation ---"
 wget -q -O /usr/bin/setup_zivpn $GITHUB_RAW/core/setup_zivpn.sh
 wget -q -O /usr/bin/setup_udp $GITHUB_RAW/core/setup_udp.sh
+wget -q -O /usr/bin/setup_udprequest $GITHUB_RAW/core/setup_udprequest.sh
 wget -q -O /usr/bin/setup_xray $GITHUB_RAW/core/xray.sh
 wget -q -O /usr/bin/setup_ssh $GITHUB_RAW/core/sshws.sh
 
@@ -50,7 +51,7 @@ echo "--- Exécution des configurations ---"
 /usr/bin/setup_ssh
 /usr/bin/setup_zivpn
 /usr/bin/setup_udp
-/usr/bin/udprequest --setup
+/usr/bin/setup_udprequest
 
 # Rafraîchir les chemins du terminal
 hash -r
