@@ -1,6 +1,6 @@
 clear
 export DEBIAN_FRONTEND=noninteractive
-export SERVER_HOST="https://raw.githubusercontent.com/ILYASSETOM55/TOM_TUNNEL/main"
+export SERVER_HOST="https://raw.githubusercontent.com/DIGITALTOMACADEMI/TOM_TUNNEL/main"
 
 setup_variables() {
     MYIP=$(wget -qO- ipv4.icanhazip.com)
@@ -75,12 +75,29 @@ install_badvpn() {
 }
 
 configure_ssh_dropbear() {
-    apt-get install -y dropbear
-    sed -i 's/PasswordAuthentication no/PasswordAuthentication yes/g' /etc/ssh/sshd_config
-    for port in 500 40000 81 51443 58080 666; do
-        sed -i "/^Port 22/a Port $port" /etc/ssh/sshd_config
+    apt-get install -y openssh-server dropbear
+    # Ubuntu 24.04 / Debian 12+ : sshd_config.d est lu en premier (« first match wins »)
+    # -> on y force l'authentification par mot de passe (cloud-init la désactive souvent).
+    if [ -d /etc/ssh/sshd_config.d ]; then
+        cat > /etc/ssh/sshd_config.d/00-tom_tunnel.conf <<'SSHEOF'
+PasswordAuthentication yes
+PermitRootLogin yes
+SSHEOF
+    fi
+    sed -i 's/^#\?PasswordAuthentication .*/PasswordAuthentication yes/g' /etc/ssh/sshd_config
+    # Ports : sur Ubuntu 24.04 la ligne « Port 22 » est commentée, l'ancien « sed /^Port 22/a »
+    # n'ajoutait donc aucun port. On écrit les ports explicitement, sans doublon.
+    for port in 22 500 40000 81 51443 58080 666; do
+        grep -qE "^Port ${port}\$" /etc/ssh/sshd_config || echo "Port $port" >> /etc/ssh/sshd_config
     done
-    systemctl restart ssh
+    # Ubuntu 22.10+/24.04 : ssh est lancé par socket-activation (ssh.socket) et ignore les
+    # « Port » du fichier de config. On repasse sur le service classique ssh.service.
+    if systemctl list-unit-files 2>/dev/null | grep -q '^ssh.socket'; then
+        systemctl disable --now ssh.socket >/dev/null 2>&1 || true
+        systemctl daemon-reload
+    fi
+    systemctl enable ssh >/dev/null 2>&1 || systemctl enable sshd >/dev/null 2>&1 || true
+    systemctl restart ssh 2>/dev/null || systemctl restart sshd
     sed -i 's/^NO_START=1/NO_START=0/' /etc/default/dropbear
     sed -i 's/NO_START=1/NO_START=0/g' /etc/default/dropbear
     sed -i 's/DROPBEAR_PORT=22/DROPBEAR_PORT=143/g' /etc/default/dropbear
