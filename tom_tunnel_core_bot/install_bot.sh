@@ -4,7 +4,7 @@ set -euo pipefail
 BOT_DIR="/etc/tom_tunnel_bot"
 SERVICE_NAME="tom_tunnel_bot.service"
 SERVICE_FILE="/etc/systemd/system/${SERVICE_NAME}"
-REPO_URL="https://github.com/ILYASSETOM55/TOM_TUNNEL.git"
+REPO_URL="https://github.com/DIGITALTOMACADEMI/TOM_TUNNEL.git"
 CORE_DIR="tom_tunnel_core_bot"
 
 if [[ $EUID -ne 0 ]]; then echo "[ERREUR] Lancez ce script en root."; exit 1; fi
