@@ -22,6 +22,27 @@ done
 
 /usr/local/sbin/udprequest --setup >/dev/null 2>&1 && echo -e "  -> UDP Request service [OK]"
 
+# --- Bot Telegram : mise à jour du code (config.json conservé) ---
+BOT_DIR="/etc/tom_tunnel_bot"
+BOT_REPO="https://github.com/DIGITALTOMACADEMI/TOM_TUNNEL.git"
+if [ -f "$BOT_DIR/tom_tunnel_bot.py" ]; then
+    BOT_TMP="$(mktemp -d)"
+    if git clone --depth 1 "$BOT_REPO" "$BOT_TMP/repo" >/dev/null 2>&1 && [ -f "$BOT_TMP/repo/tom_tunnel_core_bot/tom_tunnel_bot.py" ]; then
+        cp -f "$BOT_TMP/repo/tom_tunnel_core_bot/tom_tunnel_bot.py" "$BOT_DIR/tom_tunnel_bot.py"
+        mkdir -p "$BOT_DIR/modules"
+        cp -f "$BOT_TMP/repo/tom_tunnel_core_bot/modules/"*.py "$BOT_DIR/modules/"
+        if python3 -m py_compile "$BOT_DIR/tom_tunnel_bot.py" "$BOT_DIR/modules/"*.py 2>/dev/null; then
+            systemctl restart tom_tunnel_bot 2>/dev/null
+            echo -e "  -> Bot Telegram (UDP REQUEST inclus) [OK]"
+        else
+            echo -e "  -> ${RD}[WARN] Bot Telegram : erreur de syntaxe, vérifiez le dépôt${NC}"
+        fi
+    else
+        echo -e "  -> ${RD}[WARN] Bot Telegram : dépôt inaccessible${NC}"
+    fi
+    rm -rf "$BOT_TMP"
+fi
+
 echo -e "\n${LN}┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓${NC}"
 echo -e "${LN}┃${NC} ${GR}         MISE À JOUR TOM_TUNNEL WEB            ${NC}${LN}┃${NC}"
 echo -e "${LN}┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛${NC}"
