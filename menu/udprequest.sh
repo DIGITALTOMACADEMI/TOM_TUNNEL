@@ -174,8 +174,8 @@ open_firewall() {
   # iptables
   if command -v iptables >/dev/null 2>&1; then
     local changed=0
-    if ! iptables -C INPUT -p udp --dport "$UR_PORT" -j ACCEPT 2>/dev/null; then
-      iptables -I INPUT -p udp --dport "$UR_PORT" -j ACCEPT 2>/dev/null && changed=1
+    if ! iptables -C INPUT -p udp --dport "$UR_PORT" -j ACCEPT >/dev/null 2>&1; then
+      iptables -I INPUT -p udp --dport "$UR_PORT" -j ACCEPT >/dev/null 2>&1 && changed=1
     fi
     if [[ $changed -eq 1 ]]; then
       if command -v netfilter-persistent >/dev/null 2>&1; then
@@ -188,10 +188,11 @@ open_firewall() {
 }
 
 port_listening() {
+  # Colonne 4 = adresse locale (ss : State Recv-Q Send-Q Local Peer ; netstat : Proto Recv-Q Send-Q Local Foreign)
   if command -v ss >/dev/null 2>&1; then
-    ss -lunp 2>/dev/null | awk -v p=":${UR_PORT}" '$5 ~ p"$" {f=1} END{exit !f}'
+    ss -lun 2>/dev/null | awk -v p="${UR_PORT}" '$4 ~ ("[:.]" p "$") {f=1} END{exit !f}'
   else
-    netstat -lunp 2>/dev/null | awk -v p=":${UR_PORT}" '$4 ~ p"$" {f=1} END{exit !f}'
+    netstat -lun 2>/dev/null | awk -v p="${UR_PORT}" '$4 ~ ("[:.]" p "$") {f=1} END{exit !f}'
   fi
 }
 
@@ -320,6 +321,8 @@ show_account() {
   host="${domain:-$ip}"
   if systemctl is-active --quiet "$UR_SVC" && port_listening; then
     svc_state="${GR}ACTIF${NC}"
+  elif systemctl is-active --quiet "$UR_SVC"; then
+    svc_state="${YW}DÉMARRÉ (écoute non confirmée)${NC}"
   else
     svc_state="${RD}INACTIF${NC}"
   fi
@@ -449,10 +452,14 @@ list_accounts() {
 online_users() {
   header "UDP REQUEST STATUS"
   echo -e "$TOP"
-  if systemctl is-active --quiet "$UR_SVC" && port_listening; then
-    echo -e "${LN}┃${NC} Service : ${GR}ACTIF${NC}"
+  if systemctl is-active --quiet "$UR_SVC"; then
+    echo -e "${LN}┃${NC} Service : ${GR}ACTIF${NC} (systemd)"
     echo -e "${LN}┃${NC} Port    : ${UR_PORT}/UDP (UDP-Custom)"
-    echo -e "${LN}┃${NC} Écoute  : ${GR}confirmée localement${NC}"
+    if port_listening; then
+      echo -e "${LN}┃${NC} Écoute  : ${GR}confirmée localement${NC}"
+    else
+      echo -e "${LN}┃${NC} Écoute  : ${YW}non confirmée${NC} (ss -lun | grep ${UR_PORT})"
+    fi
   else
     echo -e "${LN}┃${NC} Service : ${RD}INACTIF${NC}"
     echo -e "${LN}┃${NC} Vérifiez : journalctl -u ${UR_SVC} -n 30"
