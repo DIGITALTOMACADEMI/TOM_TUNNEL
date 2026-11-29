@@ -310,21 +310,39 @@ create_account() {
   fi
 
   ip=$(get_ip)
+  show_account "$user" "$pass" "$exp" "$days" "$ip"
+}
+
+# Fiche de compte structurée (même style que SSH / ZIVPN)
+show_account() {
+  local user="$1" pass="$2" exp="$3" days="$4" ip="$5" domain host svc_state
+  domain=$(cat /etc/xray/domain 2>/dev/null | tr -d '[:space:]')
+  host="${domain:-$ip}"
+  if systemctl is-active --quiet "$UR_SVC" && port_listening; then
+    svc_state="${GR}ACTIF${NC}"
+  else
+    svc_state="${RD}INACTIF${NC}"
+  fi
   sleep 1
-  header "UDP REQUEST ACCOUNT"
-  echo ""
-  echo "Nom d'utilisateur :"
-  echo "$user"
-  echo ""
-  echo "Mot de passe :"
-  echo "$pass"
-  echo ""
-  echo "Adresse IP du serveur :"
-  echo "$ip"
-  echo ""
-  echo "Port UDP: ${UR_PORT}"
-  echo ""
-  echo -e "${LN}Valable jusqu'au : ${NC}$exp"
+  header "UDP REQUEST ACCOUNT DETAILS"
+  echo -e "$TOP"
+  echo -e "${LN}┃${NC} ${GR}User $user created successfully!${NC}"
+  echo -e "${LN}┃${NC}"
+  echo -e "${LN}┃${NC} Username    : $user"
+  echo -e "${LN}┃${NC} Password    : $pass"
+  echo -e "${LN}┃${NC} Validity    : $days day(s)"
+  echo -e "${LN}┃${NC} Expiry Date : $exp"
+  echo -e "$END"
+  echo -e "${LN}┃${NC} Host/IP     : $ip"
+  echo -e "${LN}┃${NC} Domain      : ${domain:--}"
+  echo -e "${LN}┃${NC} Port        : ${UR_PORT}/UDP"
+  echo -e "${LN}┃${NC} Service     : $svc_state"
+  echo -e "$END"
+  echo -e "${LN}┃${NC} UDP Custom (copier dans l'application)"
+  echo -e "${LN}┃${NC} ${host}:${UR_PORT}@${user}:${pass}"
+  echo -e "$END"
+  echo -e "${LN}┃${NC} ${YW}Autorisez ${UR_PORT}/UDP dans le pare-feu du fournisseur VPS.${NC}"
+  echo -e "$BOT"
   echo -e "$END"
   pause
 }
