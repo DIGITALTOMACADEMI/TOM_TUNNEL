@@ -14,8 +14,8 @@ echo "precedence ::ffff:0:0/96  100" >> /etc/gai.conf
 sysctl -w net.ipv6.conf.all.disable_ipv6=1 >/dev/null 2>&1
 sysctl -w net.ipv6.conf.default.disable_ipv6=1 >/dev/null 2>&1
 
-# 3. Téléchargement du Lanceur Principal depuis ILYASSETOM55
-SERVER_HOST="https://raw.githubusercontent.com/ILYASSETOM55/TOM_TUNNEL"
+# 3. Téléchargement du Lanceur Principal depuis DIGITALTOMACADEMI
+SERVER_HOST="https://raw.githubusercontent.com/DIGITALTOMACADEMI/TOM_TUNNEL"
 echo "[+] Connexion au dépôt autonome tom_tunnel..."
 wget -qO /root/tom_tunnel.sh "$SERVER_HOST/tom_tunnel.sh"
 
