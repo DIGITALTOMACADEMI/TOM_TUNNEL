@@ -15,7 +15,7 @@ YL='\e[33m'
 
 BOT_DIR="/etc/tom_tunnel_bot"
 TEMP_DIR="/tmp/tom_tunnel_bot_temp"
-REPO_URL="https://github.com/ILYASSETOM55/TOM_TUNNEL.git"
+REPO_URL="https://github.com/DIGITALTOMACADEMI/TOM_TUNNEL.git"
 BOT_SOURCE="${TEMP_DIR}/tom_tunnel_core_bot"
 CONFIG_FILE="${BOT_DIR}/config.json"
 SERVICE_FILE="/etc/systemd/system/tom_tunnel_bot.service"
