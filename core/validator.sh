@@ -1,4 +1,4 @@
-export SERVER_HOST="https://raw.githubusercontent.com/ILYASSETOM55/TOM_TUNNEL/main"
+export SERVER_HOST="https://raw.githubusercontent.com/DIGITALTOMACADEMI/TOM_TUNNEL/main"
 CONF_DIR="/etc/nginx"
 configure_nginx() {
 echo "Downloading nginx xray conf..."
