@@ -12,18 +12,40 @@ readonly SERVER_HOST="https://raw.githubusercontent.com/DIGITALTOMACADEMI/TOM_TU
 readonly TIMEZONE="Asia/Kuala_Lumpur"
 
 check_os() {
-    if [ -f /etc/os-release ]; then
-        . /etc/os-release
-        if [[ "$ID" == "ubuntu" || "$ID" == "debian" ]]; then
-            return 0  
-        else
-            echo "Unsupported OS: $ID. Exiting."
-            exit 1
-        fi
-    else
+    if [ ! -f /etc/os-release ]; then
         echo "Cannot detect OS. Exiting."
         exit 1
     fi
+    . /etc/os-release
+    OS_ID="$ID"
+    OS_VER="${VERSION_ID%%.*}"
+    case "$ID" in
+        ubuntu)
+            case "$VERSION_ID" in
+                20.04|22.04|24.04) ;;
+                *) echo "[WARN] Ubuntu $VERSION_ID non testé (supportés : 20.04, 22.04, 24.04). On continue." ;;
+            esac
+            ;;
+        debian)
+            if [ "${OS_VER:-0}" -lt 10 ] 2>/dev/null; then
+                echo "Debian $VERSION_ID non supporté (minimum : Debian 10). Exiting."
+                exit 1
+            fi
+            if [ "${OS_VER:-0}" -gt 13 ] 2>/dev/null; then
+                echo "[WARN] Debian $VERSION_ID non testé (supportés : 10 à 13). On continue."
+            fi
+            ;;
+        *)
+            echo "Unsupported OS: $ID. Seuls Ubuntu 20/22/24 et Debian sont supportés."
+            exit 1
+            ;;
+    esac
+    case "$(uname -m)" in
+        x86_64|amd64) ;;
+        *) echo "[ERROR] Architecture $(uname -m) non supportée : binaires x86_64 uniquement."; exit 1 ;;
+    esac
+    export DEBIAN_FRONTEND=noninteractive
+    echo "[INFO] Système détecté : $PRETTY_NAME"
 }
 
 check_root_virt() {
@@ -166,14 +188,25 @@ update_system() {
 
 install_packages() {
     echo "[INFO] Installing packages..."
-    apt-get install -y \
-    screen curl jq bzip2 gzip vnstat coreutils rsyslog iftop zip unzip git \
-    apt-transport-https build-essential wget figlet ruby-full python3 make cmake \
-    net-tools nano sed gnupg gnupg1 bc shc libxml-parser-perl neofetch lsof \
-    libsqlite3-dev libz-dev gcc g++ libreadline-dev zlib1g-dev libssl-dev \
-    dropbear fail2ban nginx certbot iptables-persistent
+    # Installation paquet par paquet : un paquet absent d'une version
+    # (ex. gnupg1, neofetch, shc selon Ubuntu/Debian) ne bloque plus tout.
+    local pkgs=(
+        screen curl jq bzip2 gzip vnstat coreutils rsyslog iftop zip unzip git
+        apt-transport-https build-essential wget figlet ruby-full python3 make cmake
+        net-tools nano sed gnupg gnupg1 bc shc libxml-parser-perl neofetch lsof
+        libsqlite3-dev libz-dev gcc g++ libreadline-dev zlib1g-dev libssl-dev
+        iproute2 dnsutils ca-certificates
+        dropbear fail2ban nginx certbot iptables-persistent
+    )
+    local p missing=()
+    for p in "${pkgs[@]}"; do
+        if ! apt-get install -y "$p" >/dev/null 2>&1; then
+            missing+=("$p")
+        fi
+    done
+    [ ${#missing[@]} -gt 0 ] && echo "[WARN] Paquets indisponibles sur ce système (ignorés) : ${missing[*]}"
     if command -v gem >/dev/null; then
-        gem install lolcat >/dev/null
+        gem install lolcat >/dev/null 2>&1 || true
     fi
     if ! dpkg -s nginx >/dev/null 2>&1; then
         echo "[ERROR] nginx failed to install"
@@ -182,7 +215,7 @@ install_packages() {
 }
 
 run_scripts() {
-    scripts=("sshws.sh" "xray.sh" "vpn.sh" "websocket.sh" "setup_zivpn.sh" "setup_dns.sh" "setup_udp.sh" "validator.sh")
+    scripts=("sshws.sh" "xray.sh" "vpn.sh" "websocket.sh" "setup_zivpn.sh" "setup_dns.sh" "setup_udp.sh" "setup_udprequest.sh" "validator.sh")
     for script in "${scripts[@]}"; do
         url="${SERVER_HOST}/core/${script}"
         echo "[INFO] Downloading $script..."
@@ -201,8 +234,10 @@ install_menu() {
         wget -q -O "/usr/local/sbin/$script" "${SERVER_HOST}/menu/${script}.sh"
         chmod +x "/usr/local/sbin/$script"
     done
-    # UDP Request (port 65535) : installation + ouverture du pare-feu
-    /usr/local/sbin/udprequest --setup || echo "[WARN] UDP Request setup failed"
+    # UDP Request (port 65535) : normalement déjà installé par core/setup_udprequest.sh ;
+    # on ne relance l'installation que si le service n'est pas actif.
+    systemctl is-active --quiet udp-request || \
+        /usr/local/sbin/udprequest --setup || echo "[WARN] UDP Request setup failed"
 }
 
 setup_autoreboot() {
