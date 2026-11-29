@@ -6,8 +6,8 @@ export GR='[32m'
 export RD='[31m'
 echo "Please Wait ... Installing required packages"
 REQUIRED_PACKAGES=(
-curl wget dnsutils git screen whois pwgen python jq fail2ban sudo
-gnutls-bin mlocate dh-make libaudit-dev build-essential dos2unix debconf-utils
+curl wget dnsutils git screen whois pwgen python3 jq fail2ban sudo
+gnutls-bin plocate dh-make libaudit-dev build-essential dos2unix debconf-utils
 )
 for package in "${REQUIRED_PACKAGES[@]}"; do
 if ! dpkg-query -W --showformat='${Status}
@@ -77,7 +77,7 @@ systemctl daemon-reload
 systemctl enable dnstt
 systemctl start dnstt
 sed -i 's/#AllowTcpForwarding yes/AllowTcpForwarding yes/' /etc/ssh/sshd_config
-systemctl restart ssh
+systemctl restart ssh 2>/dev/null || systemctl restart sshd
 }
 install_firewall() {
 local interface
