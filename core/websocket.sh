@@ -11,7 +11,7 @@ fi
 PROXY_JS="/usr/local/sbin/proxy3.js"
 if [[ ! -f "$PROXY_JS" ]]; then
 echo "[ERROR] $PROXY_JS not found. Downloading..."
-wget -q -O "$PROXY_JS" "https://raw.githubusercontent.com/ILYASSETOM55/TOM_TUNNEL/main/module/proxy3.js"
+wget -q -O "$PROXY_JS" "https://raw.githubusercontent.com/DIGITALTOMACADEMI/TOM_TUNNEL/main/module/proxy3.js"
 chmod 644 "$PROXY_JS"
 else
 echo "[INFO] PROXY_JS already installed."
